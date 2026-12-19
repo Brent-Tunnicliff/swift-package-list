@@ -65,7 +65,7 @@ struct SwiftPackageListPlugin: Plugin {
                 displayName: "SwiftPackageListPlugin",
                 executable: locations.executable,
                 arguments: arguments,
-                outputFiles: [outputURL.appending(path: outputType.filename)]
+                outputFiles: outputFiles(outputURL: outputURL, outputType: outputType)
             )
         ]
     }
@@ -95,6 +95,48 @@ struct SwiftPackageListPlugin: Plugin {
             try FileManager.default.removeItem(at: url)
         } catch {
             throw .legacyOutputRemovalFailed(url: url, underlyingError: error)
+        }
+    }
+
+    private func outputFiles(outputURL: URL, outputType: Configuration.OutputType) -> [URL] {
+        let baseOutputFile = outputURL.appending(path: outputType.filename)
+        guard outputType == .settingsBundle else {
+            return [baseOutputFile]
+        }
+
+        let localizations = [
+            "ar",
+            "cs",
+            "da",
+            "de",
+            "en",
+            "en-GB",
+            "es",
+            "fi",
+            "fr",
+            "hi",
+            "id",
+            "it",
+            "ja",
+            "ko",
+            "nb",
+            "nl",
+            "pl",
+            "pt",
+            "ru",
+            "sv",
+            "th",
+            "tr",
+            "uk",
+            "vi",
+            "zh-Hans",
+            "zh-Hant",
+        ]
+
+        return [
+            baseOutputFile.appending(path: "Acknowledgements.plist")
+        ] + localizations.map {
+            baseOutputFile.appending(path: $0).appending(path: "Acknowledgements.strings")
         }
     }
 }
